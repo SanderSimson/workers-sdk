@@ -1,16 +1,33 @@
+import { detectPackageManager } from "helpers/packageManagers";
+
 /**
  * Generates AGENTS.md content for Cloudflare Workers projects.
  *
  * This file is injected into new Workers projects created via create-cloudflare
  * to provide AI coding agents with retrieval-led guidance for Cloudflare APIs.
+ * Python projects use `pywrangler`; other projects run Wrangler through the
+ * package manager that invoked create-cloudflare.
  *
  * Keep the Local Explorer endpoint list in sync with:
  * - packages/wrangler/src/dev/start-dev.ts (printLocalExplorerAgentHint)
  * - packages/vite-plugin-cloudflare/src/plugins/agent-hint.ts (printLocalExplorerAgentHint)
  *
+ * @param lang - The language of the project (`ts`, `js`, or `python`)
  * @returns The AGENTS.md content as a string
  */
-export const getAgentsMd = (): string => `# Cloudflare Workers
+export function getAgentsMd(lang?: string): string {
+	const isPython = lang === "python";
+	const wrangler = isPython
+		? "uv run pywrangler"
+		: `${detectPackageManager().npx} wrangler`;
+	const typesPurpose = isPython
+		? "Generate Python types"
+		: "Generate TypeScript types";
+	const runtimeDocs = isPython
+		? "## Python Workers\n\nhttps://developers.cloudflare.com/workers/languages/python/"
+		: "## Node.js Compatibility\n\nhttps://developers.cloudflare.com/workers/runtime-apis/nodejs/";
+
+	return `# Cloudflare Workers
 
 STOP. Your knowledge of Cloudflare Workers APIs and limits may be outdated. Always retrieve current documentation before any Workers, KV, R2, D1, Durable Objects, Queues, Vectorize, AI, or Agents SDK task.
 
@@ -25,15 +42,15 @@ For all limits and quotas, retrieve from the product's \`/platform/limits/\` pag
 
 | Command | Purpose |
 |---------|---------|
-| \`npx wrangler dev\` | Local development |
-| \`npx wrangler deploy\` | Deploy to Cloudflare |
-| \`npx wrangler types\` | Generate TypeScript types |
+| \`${wrangler} dev\` | Local development |
+| \`${wrangler} deploy\` | Deploy to Cloudflare |
+| \`${wrangler} types\` | ${typesPurpose} |
 
-Run \`wrangler types\` after changing bindings in wrangler.jsonc.
+Run \`${wrangler} types\` after changing bindings in wrangler.jsonc.
 
 ## Local Explorer (Debugging & Inspection)
 
-When running \`npx wrangler dev\`, a Local Explorer API is available for inspecting and debugging local Workers, bindings, and storage state. The API base URL is printed in the terminal when the dev server starts.
+When running \`${wrangler} dev\`, a Local Explorer API is available for inspecting and debugging local Workers, bindings, and storage state. The API base URL is printed in the terminal when the dev server starts.
 
 Key endpoints (relative to the dev server URL):
 
@@ -52,9 +69,7 @@ If the routes above don't cover what you need, fetch the full OpenAPI schema (la
 
 Use the Local Explorer to debug issues by inspecting storage state (KV keys, D1 rows, R2 objects, DO storage), viewing Worker bindings, and querying request traces and logs captured during the dev session.
 
-## Node.js Compatibility
-
-https://developers.cloudflare.com/workers/runtime-apis/nodejs/
+${runtimeDocs}
 
 ## Errors
 
@@ -73,3 +88,4 @@ If the application uses Durable Objects or Workflows, refer to the relevant best
 - Durable Objects: https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/
 - Workflows: https://developers.cloudflare.com/workflows/build/rules-of-workflows/
 `;
+}

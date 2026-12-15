@@ -544,6 +544,19 @@ describe("writeAgentsMd", () => {
 		);
 	});
 
+	test("should write Python-specific AGENTS.md for Python projects", ({
+		expect,
+	}) => {
+		vi.mocked(existsSync).mockReturnValue(false);
+		const projectPath = join("/path/to/my-project");
+		writeAgentsMd(projectPath, "python");
+
+		expect(writeFileMock).toHaveBeenCalledWith(
+			join(projectPath, "AGENTS.md"),
+			getAgentsMd("python")
+		);
+	});
+
 	test("should not overwrite existing AGENTS.md", ({ expect }) => {
 		vi.mocked(existsSync).mockReturnValue(true);
 		const projectPath = join("/path/to/my-project");

@@ -885,13 +885,14 @@ export async function copyTemplateFiles(ctx: C3Context) {
  * Remote templates may include their own AGENTS.md with custom guidance, which we preserve.
  *
  * @param projectPath - The path to the project directory
+ * @param lang - The language of the project (`ts`, `js`, or `python`)
  */
-export function writeAgentsMd(projectPath: string): void {
+export function writeAgentsMd(projectPath: string, lang?: string): void {
 	const agentsMdPath = join(projectPath, "AGENTS.md");
 	if (existsSync(agentsMdPath)) {
 		return;
 	}
-	writeFile(agentsMdPath, getAgentsMd());
+	writeFile(agentsMdPath, getAgentsMd(lang));
 }
 
 export const processRemoteTemplate = async (args: Partial<C3Args>) => {

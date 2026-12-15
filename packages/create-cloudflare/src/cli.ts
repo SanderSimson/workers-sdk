@@ -226,7 +226,7 @@ const offerAgentsMd = async (ctx: C3Context) => {
 		return;
 	}
 
-	writeAgentsMd(ctx.project.path);
+	writeAgentsMd(ctx.project.path, ctx.args.lang);
 };
 
 main(process.argv)
